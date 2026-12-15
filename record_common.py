@@ -100,6 +100,10 @@ class Record:
         if printer and self.diameter > printer.max_diameter:
             raise ValueError(f"A {self.diameter:g} mm record does not fit the printer "
                              f"(at most {printer.max_diameter:g} mm).")
+        deepest = self.depth + (self.amplitude if self.groove == "vertical" else 0)
+        if not 0 < self.depth or deepest >= self.thickness:
+            raise ValueError(f"The groove would be up to {deepest:g} mm deep, it must stay between 0 and the "
+                             f"thickness of the record ({self.thickness:g} mm).")
         if self.start_radius - self.turns(seconds) * self.pitch < self.min_radius:
             raise ValueError(f"{seconds:.0f} s of audio do not fit. This record holds {max(self.max_seconds, 0):.0f} s. "
                              "Use a larger diameter, a higher RPM or a smaller amplitude.")

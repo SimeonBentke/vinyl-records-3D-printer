@@ -14,10 +14,10 @@ from stl_to_wav import Playback, stl_to_wav
 from wav_optimize import Optimizer, align_to, compare, measure_correction, optimize_wav
 from wav_to_stl import wav_to_stl
 
-# Groove shapes that worked best in the simulation
+# Groove shapes that worked best in the simulation, with a depth of 0.175 mm (lateral) and 0.20 mm (vertical)
 GROOVES = {
-    "lateral": dict(slot_width=0.13, depth=0.175, wall_angle_deg=90),      # narrow slot, needle rides on its edges
-    "vertical": dict(slot_width=0.06, depth=0.20, wall_angle_deg=45),      # open V shape, needle reaches the floor
+    "lateral": dict(slot_width=0.13, wall_angle_deg=90),      # narrow slot, needle rides on its edges
+    "vertical": dict(slot_width=0.06, wall_angle_deg=45),     # open V shape, needle reaches the floor
 }
 
 
@@ -109,10 +109,11 @@ def show_surfaces(perfect, printed, degrees=4, turns=3):
     fig, axes = plt.subplots(1, 2, figsize=(14, 4), sharex=True, sharey=True, constrained_layout=True)
     middle = printed.path_radius[len(printed.path_radius) // 2]
     pitch = np.median(printed.path_radius[:-1440] - printed.path_radius[1440:])
-    for a, played, title in zip(axes, (perfect, printed), ("Perfect STL", "Simulated print")):
-        part = played.surface[: int(degrees * 4)]
-        low, high = int((middle - turns * pitch / 2) / 0.01), int((middle + turns * pitch / 2) / 0.01)
-        picture = a.imshow(np.maximum(part[:, low:high], -0.5).T * 1000, aspect="auto", origin="lower",
+    low, high = int((middle - turns * pitch / 2) / 0.01), int((middle + turns * pitch / 2) / 0.01)
+    parts = [played.surface[: int(degrees * 4), low:high] * 1000 for played in (perfect, printed)]
+    deepest = min(part[np.isfinite(part)].min() for part in parts)
+    for a, part, title in zip(axes, parts, ("Perfect STL", "Simulated print")):
+        picture = a.imshow(np.maximum(part, deepest).T, aspect="auto", origin="lower", vmin=deepest, vmax=0,
                            extent=(0, degrees, low * 0.01, high * 0.01), cmap="viridis")
         a.set(title=title, xlabel="angle (degrees)", ylabel="radius (mm)")
     fig.colorbar(picture, ax=axes, label="height (µm)")
