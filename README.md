@@ -58,6 +58,7 @@ All lengths are in millimetres.
 |---|---|
 | `DIAMETER`, `RPM` | Size and speed of the record. The speed must be one that the player has. |
 | `GROOVE` | `"lateral"` (side to side) or `"vertical"` (up and down), only in `record_pipeline.ipynb` |
+| `SHAPE`, `WALL_ANGLE` | `"slot"` (upright walls) or `"V"` (sloped walls) for the side to side groove, and how steep the V is. 45 degrees is like a vinyl record, but the printer blunts the bottom so that the needle sits loose. Steeper walls work better. Only in `record_pipeline.ipynb` |
 | `AMPLITUDE` | Largest swing of the groove. Good cartridges are tested up to about 0.065 to 0.09 mm, so larger values may not play on a real needle. |
 | `DEPTH` | Depth of the silent groove |
 | `LOUDNESS`, `AMPLIFY_DB` | How hard the sound is pushed towards the largest swing |

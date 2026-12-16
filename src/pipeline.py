@@ -14,11 +14,23 @@ from stl_to_wav import Playback, stl_to_wav
 from wav_optimize import Optimizer, align_to, compare, measure_correction, optimize_wav
 from wav_to_stl import wav_to_stl
 
-# Groove shapes that worked best in the simulation, with a depth of 0.175 mm (lateral) and 0.20 mm (vertical)
-GROOVES = {
-    "lateral": dict(slot_width=0.13, wall_angle_deg=90),      # narrow slot, needle rides on its edges
-    "vertical": dict(slot_width=0.06, wall_angle_deg=45),     # open V shape, needle reaches the floor
-}
+
+def groove_shape(groove, shape="slot", wall_angle=70):
+    """Cross-section of the groove as settings for Record.
+
+    "slot": upright walls, the needle rides on the two upper edges.
+    "V":    sloped walls that almost meet at the bottom. A wider bottom would let the needle slide from side to side.
+    An up and down groove always has the same open V with a small floor, because the needle must reach the floor.
+    """
+    if groove == "vertical":
+        return dict(slot_width=0.06, wall_angle_deg=45)
+    if shape == "slot":
+        return dict(slot_width=0.13, wall_angle_deg=90)
+    if shape != "V":
+        raise ValueError('SHAPE must be "slot" or "V".')
+    if not 30 <= wall_angle <= 75:                         # steeper would get too narrow for the printer
+        raise ValueError("WALL_ANGLE must be between 30 and 75 degrees.")
+    return dict(slot_width=0.012, wall_angle_deg=wall_angle)
 
 
 @dataclass

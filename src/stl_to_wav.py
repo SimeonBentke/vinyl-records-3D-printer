@@ -150,7 +150,7 @@ def follow_groove(surface):
         return columns[z > 0.7 * z.max()].mean() * dr if len(z) and z.max() > limit else np.nan
 
     first = np.nanmedian([floor(i, edge[10] - 0.9 * pitch, edge[10]) for i in range(10, 40)])
-    radius = [first]
+    radius, missing = [first], 0
     while len(radius) < 2000 * n:
         guess = radius[-1] - pitch / n
         found = floor(len(radius), guess - 0.45 * pitch, guess + 0.45 * pitch)
